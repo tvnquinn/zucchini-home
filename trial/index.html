@@ -270,11 +270,12 @@
       header { display: none; }
       .workspace { display: block; }
       #home-column { position: fixed; z-index: 1; top: 0; left: env(safe-area-inset-left); width: var(--room-w, 60vw); height: 100lvh; }
-      #home-column > :not(.scene, #arrange-bar, #outing-actions, #pose-review-banner, #visit-bar) { display: none; }
+      #home-column > :not(.scene, #arrange-bar, #outing-actions, #pose-review-banner, #visit-bar, #view-only-note) { display: none; }
+      #view-only-note { pointer-events: none; }
       .scene { margin: 0; }
       .scene canvas { border-radius: 0; }
       /* Arrange and outing controls sit over the top of the room, which is always on screen. */
-      #arrange-bar, #outing-actions, #pose-review-banner, #visit-bar { position: absolute; z-index: 2; top: 56px; left: 8px; right: 8px; margin: 0; padding: 6px 8px; font-size: 12px; }
+      #arrange-bar, #outing-actions, #pose-review-banner, #visit-bar, #view-only-note { position: absolute; z-index: 2; top: 56px; left: 8px; right: 8px; margin: 0; padding: 6px 8px; font-size: 12px; }
       #arrange-bar button, #outing-actions button { min-height: 32px; padding: 2px 8px; font-size: 12px; }
       #outing-actions p { margin: 0; }
       #antic-prompt { top: auto; bottom: 56px; }
@@ -320,6 +321,7 @@
     <div class="workspace">
     <div id="home-column">
     <div id="visit-bar" class="visit-bar" hidden><span id="visit-line" role="status"></span><button id="visit-back" hidden>Back home</button></div>
+    <p id="view-only-note" class="pose-review-banner" hidden></p>
     <div id="pose-review-banner" class="pose-review-banner" hidden><span>Pose review · normal movement is paused.</span><button id="resume-play">Resume play</button></div>
     <div class="scene" id="scene">
       <canvas id="screen" width="1200" height="800" aria-label="Zucchini's apartment"></canvas>
@@ -465,7 +467,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"bc5837da81b0","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/bb03b67fe3af/zucchini.mjs","generatedBase":"../pets/spice/assets/art-3cabab9b27a6/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":5,"atlasLength":4830720,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-c46aea3a0318/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5882240,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/bc5837da81b0/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"b773773ae928","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/d6f70510da23/zucchini.mjs","generatedBase":"../pets/spice/assets/art-7756198a9983/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6355200,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-25d25a1a8563/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5882240,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/b773773ae928/main.js"></script>
 </body>
 </html>
