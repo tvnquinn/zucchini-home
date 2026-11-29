@@ -80,11 +80,11 @@
     .focus-on { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }
     #focus-task { flex: 1; height: 36px; border-radius: 10px; background: var(--bg); font-weight: 700; }
     .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px; }
-    #task-count { font-size: 12px; }
+    #task-count, #carried-count { font-size: 12px; }
 
     /* Tasks: a box to tick, the title, and a focus tag or the reward. */
     #tasks, #activities { margin-top: 12px; }
-    #task-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 6px; }
+    #task-list, #carried-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 6px; }
     .task { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 44px; padding: 0 6px 0 2px; border: 1px solid var(--soft); border-radius: 12px; background: var(--frame); }
     .task.selected { border-color: var(--navy); }
     .task.done { background: #f3ece2; color: var(--muted); }
@@ -96,6 +96,7 @@
     .task.selected .title { font-weight: 700; }
     .task.done .title { text-decoration: line-through; color: var(--muted); cursor: default; }
     .task .tag { font-size: 11px; font-weight: 800; color: var(--navy); background: #e4e9f1; border-radius: 10px; padding: 2px 8px; }
+    .task .tag.age { color: var(--muted); background: #f0e9de; }
     .task .reward { font-size: 12px; font-weight: 700; color: var(--coin); } .task.done .reward { color: var(--muted); }
     .task .more { width: 36px; min-width: 0; min-height: 36px; padding: 0; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--muted); }
     .task .strip { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px 8px 6px; }
@@ -287,11 +288,11 @@
       #timer { font-size: 20px; letter-spacing: 0; text-align: center; }
       #task-column #focus { min-height: 34px; height: 34px; font-size: 13px; padding: 0 6px; border-radius: 9px; }
       .focus-on { display: none; }
-      #tasks h2, #activities h2 { font-size: 12px; } #task-count { font-size: 10px; }
-      #task-list { margin: 2px 0; }
+      #tasks h2, #activities h2 { font-size: 12px; } #task-count, #carried-count { font-size: 10px; }
+      #task-list, #carried-list { margin: 2px 0; }
       .task { gap: 4px; padding: 0; min-height: 34px; } .task .title { font-size: 11px; line-height: 1.25; padding: 2px 0; }
       #task-column .task .complete { width: 26px; height: 26px; min-height: 26px; }
-      .task .more, .task .reward { display: none; } .task .tag { font-size: 9px; padding: 0 4px; }
+      .task .more, .task .reward { display: none; } .task .tag { font-size: 9px; padding: 0 4px; } .task .tag.age { font-weight: 700; }
       #empty-tasks { font-size: 11px; margin: 2px 0; }
       #task-form { flex-wrap: wrap; gap: 4px; } #task-title { flex-basis: 100%; } #task-coins { flex: 0 0 56px; } #add-task { flex: 1; }
       #task-column #activity-row { flex-wrap: wrap; overflow: visible; gap: 4px; padding: 4px 0 0; } #activity-templates { display: contents; }
@@ -350,6 +351,8 @@
       <div class="focus-on"><label for="focus-task">Focus on</label><select id="focus-task"><option value="0">Just focus</option></select></div>
     </section>
     <section id="tasks" class="card" aria-labelledby="tasks-heading">
+      <div class="section-head" id="carried-head" hidden><h2 id="carried-heading">Carried over</h2><small id="carried-count">0 left</small></div>
+      <ul id="carried-list" aria-label="Carried over tasks" hidden></ul>
       <div class="section-head"><h2 id="tasks-heading">Today</h2><small id="task-count">0 of 0 done</small></div>
       <ul id="task-list" aria-label="Tasks"></ul>
       <p id="empty-tasks" class="muted">Your list is clear. Add something whenever you’re ready.</p>
@@ -456,7 +459,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"cb34159bd1f7","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/67511da0b0e8/zucchini.mjs","generatedBase":"pets/spice/assets/art-b1daecdf1dd6/","audioBase":"assets/audio-6d983779b36c/","atlasParts":5,"atlasLength":4830720,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-92d355417ccf/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5882240,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev"};</script>
-<script type="module" src="releases/cb34159bd1f7/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"82da8bde928a","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/2805b24c3a3c/zucchini.mjs","generatedBase":"pets/spice/assets/art-6fe9728ff616/","audioBase":"assets/audio-6d983779b36c/","atlasParts":5,"atlasLength":4830720,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-7d02682dcb02/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5882240,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev"};</script>
+<script type="module" src="releases/82da8bde928a/main.js"></script>
 </body>
 </html>
