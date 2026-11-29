@@ -29,8 +29,8 @@
     button:disabled { opacity: .5; cursor: default; }
     button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #304b70; outline-offset: 3px; }
     input, select { padding: 8px; min-height: 38px; min-width: 0; }
-    #focus, #add-task { background: var(--navy); color: var(--frame); border-color: var(--navy); font-weight: 800; }
-    #focus:hover:enabled, #add-task:hover:enabled { background: #304b70; border-color: #304b70; }
+    #focus, #add-task, #repeat-add { background: var(--navy); color: var(--frame); border-color: var(--navy); font-weight: 800; }
+    #focus:hover:enabled, #add-task:hover:enabled, #repeat-add:hover:enabled { background: #304b70; border-color: #304b70; }
 
     /* Header: title, room tabs (desktop), coins, then icon buttons. */
     header { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 0 0 4px; }
@@ -107,11 +107,18 @@
     .task .edit-input { flex: 1; width: 0; margin: 4px 0 4px 6px; }
     .task .edit-input ~ button { margin: 4px 0; }
     #task-form { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-    #task-title { flex: 1; height: 44px; padding: 0 12px; border: 1px dashed #c7ab8a; border-radius: 12px; background: transparent; }
-    #task-coins { width: 56px; height: 44px; padding: 0 6px; text-align: center; border: 1px dashed #c7ab8a; border-radius: 12px; background: transparent; }
+    #task-title, #repeat-title { flex: 1; height: 44px; padding: 0 12px; border: 1px dashed #c7ab8a; border-radius: 12px; background: transparent; }
+    #task-coins, #repeat-coins { width: 56px; height: 44px; padding: 0 6px; text-align: center; border: 1px dashed #c7ab8a; border-radius: 12px; background: transparent; }
     .task .edit-coins { width: 56px; margin: 4px 0 4px 6px; text-align: center; }
-    #add-task { height: 44px; min-width: 64px; padding: 0 16px; border-radius: 12px; border: 0; }
+    #add-task, #repeat-add { height: 44px; min-width: 64px; padding: 0 16px; border-radius: 12px; border: 0; }
     #empty-tasks { margin: 6px 4px; font-size: 13px; }
+    #repeat-box summary { min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+    #repeat-list { list-style: none; margin: 0; padding: 0; }
+    #repeat-list li { display: flex; align-items: center; gap: 8px; font-size: 13px; } #repeat-list span { flex: 1; overflow-wrap: anywhere; }
+    #repeat-list button, #repeat-days button { min-height: 44px; min-width: 44px; }
+    #repeat-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    #repeat-days { flex: 1 0 100%; display: flex; gap: 4px; } #repeat-days button { flex: 1; padding: 0; border-radius: 12px; }
+    #repeat-days [aria-pressed="true"] { background: var(--navy); color: var(--frame); border-color: var(--navy); }
 
     /* Activities: one-tap chips, and the full cards under More. */
     #activity-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px; }
@@ -363,6 +370,11 @@
       <ul id="task-list" aria-label="Tasks"></ul>
       <p id="empty-tasks" class="muted">Your list is clear. Add something whenever you’re ready.</p>
       <form id="task-form"><input id="task-title" aria-label="New task" placeholder="Add a task…" autocomplete="off" required><input id="task-coins" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Coins" title="Coins"><button id="add-task" disabled>Add</button></form>
+      <details id="repeat-box"><summary>Repeating tasks</summary>
+        <ul id="repeat-list" aria-label="Repeating tasks"></ul>
+        <p id="repeat-empty" class="muted">Nothing repeats yet.</p>
+        <form id="repeat-form"><input id="repeat-title" aria-label="Repeating task" placeholder="Repeat a task…" autocomplete="off" required><input id="repeat-coins" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Coins for each repeat" title="Coins"><div id="repeat-days" role="group" aria-label="Days it repeats"></div><button id="repeat-add">Add</button></form>
+      </details>
     </section>
     <section id="activities" class="card" aria-labelledby="activities-heading">
       <h2 id="activities-heading">Log an activity</h2>
@@ -467,7 +479,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"ff13a61dfd28","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/fec3758c42f0/zucchini.mjs","generatedBase":"../pets/spice/assets/art-16c53968c902/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6125568,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-eab4f19854a2/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/ff13a61dfd28/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"e55d684bd9ac","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/fec3758c42f0/zucchini.mjs","generatedBase":"../pets/spice/assets/art-a7aa3b2a2762/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-eab4f19854a2/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/e55d684bd9ac/main.js"></script>
 </body>
 </html>
