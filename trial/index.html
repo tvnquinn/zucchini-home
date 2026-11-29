@@ -65,6 +65,7 @@
     #scene-actions { position: absolute; left: 10px; bottom: 40px; display: flex; gap: 8px; }
     #scene-actions button, #reset-view { height: 36px; border-radius: 18px; font-size: 13px; font-weight: 700; padding: 0 14px; background: var(--frame); }
     #reset-view { position: absolute; right: 10px; bottom: 10px; }
+    body.play-only #scene-actions { left: auto; right: 10px; bottom: 54px; }
     #message { min-height: 20px; margin: 8px 4px 0; font-size: 12px; color: var(--muted); }
     #error { color: #a94036; white-space: pre-wrap; } #error:empty { display: none; }
     #recovery { margin: 8px 0; }
@@ -309,7 +310,7 @@
   <main id="app">
     <header>
       <h1 id="home-title">Zucchini Home</h1>
-      <nav id="room-view" aria-label="View a room"></nav>
+      <nav id="room-view" aria-label="Places"></nav>
       <output id="coins" aria-label="Coin balance">0 coins</output>
       <button id="arrange" class="head-btn" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span id="arrange-label" class="label">Arrange</span></button>
       <button id="shop" class="head-btn" aria-label="Open shop" aria-expanded="false" aria-controls="shop-panel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="shop-label" class="label">Shop</span></button>
@@ -323,7 +324,7 @@
     <div class="scene" id="scene">
       <canvas id="screen" width="1200" height="800" aria-label="Zucchini's apartment"></canvas>
       <div id="scene-tools">
-        <select id="room-select" aria-label="Room"></select>
+        <select id="room-select" aria-label="Place"></select>
         <span class="spacer"></span>
         <button id="scene-shop" class="head-btn" aria-label="Open shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
         <button id="scene-games" class="head-btn" aria-label="Open games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/></svg></button>
@@ -464,7 +465,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"55a448762908","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/639b94988a04/zucchini.mjs","generatedBase":"../pets/spice/assets/art-6fe9728ff616/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":5,"atlasLength":4830720,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-f6b7a6bc7e88/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5882240,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/55a448762908/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"bc5837da81b0","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/bb03b67fe3af/zucchini.mjs","generatedBase":"../pets/spice/assets/art-3cabab9b27a6/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":5,"atlasLength":4830720,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-c46aea3a0318/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5882240,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/bc5837da81b0/main.js"></script>
 </body>
 </html>
