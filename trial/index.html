@@ -298,6 +298,9 @@
       #task-column #activity-row { flex-wrap: wrap; overflow: visible; gap: 4px; padding: 4px 0 0; } #activity-templates { display: contents; }
       #task-column #activity-row .chip { flex: 1 1 100%; justify-content: space-between; min-height: 30px; height: auto; padding: 4px 8px; white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.15; border-radius: 10px; }
       #activity-more { font-size: 11px; }
+      /* No task column in a play-only home: the room sits in the middle. */
+      body.play-only #home-column { left: calc(50% - var(--room-w, 60vw) / 2); }
+      body.play-only #task-column { margin-left: 0; }
     }
     @media (pointer: coarse) { button, select, input:not([type=range]) { min-height: 44px; } .task .more { width: 44px; } .task .complete { width: 44px; height: 44px; } input, select, textarea { font-size: 16px; } #activity-row .chip { min-height: 44px; } }
   </style>
@@ -459,7 +462,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"9cdc6cb0b454","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/639b94988a04/zucchini.mjs","generatedBase":"../pets/spice/assets/art-6fe9728ff616/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":5,"atlasLength":4830720,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-7d02682dcb02/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5882240,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/9cdc6cb0b454/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"b878100fa321","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/639b94988a04/zucchini.mjs","generatedBase":"../pets/spice/assets/art-6fe9728ff616/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":5,"atlasLength":4830720,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-7d02682dcb02/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5882240,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/b878100fa321/main.js"></script>
 </body>
 </html>
