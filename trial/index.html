@@ -12,6 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <title>Zucchini Home Trial</title>
   <script>(function(){if(!/(^|[?&])home=spice(&|$)/.test(location.search))return;var l=document.querySelector('link[rel="manifest"]');if(l)l.setAttribute('href','manifest-spice.webmanifest');document.title='Pumpkin and Spice Home Trial';var m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.setAttribute('content','Spice Home Trial');})();</script>
+  <script>document.documentElement.classList.toggle("immersive", matchMedia("(pointer: coarse) and (orientation: landscape)").matches);</script>
   <style>
     :root { color-scheme: light; --bg: #faf5ed; --frame: #fffaf3; --ink: #3c3033; --muted: #6f5e55; --line: #d5bba9; --soft: #e6d6c8; --navy: #203653; --coin: #80543a; }
     * { box-sizing: border-box; }
@@ -270,53 +271,71 @@
       #activity-more-toggle { flex: 1 1 100%; justify-content: center; height: 36px; }
     }
 
-    /* A phone on its side: the room is fixed at full screen height on the left and the page scrolls only the side pane, so any swipe
-       there hides Safari's bars without moving the room. The iPhone keeps both side insets clear, so the pane gets what is left
-       (at least SIDE_MIN in main.js); --room-w is the room's width, set by fitCanvas. */
-    @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
-      main { max-width: none; padding: 0; }
-      header { display: none; }
-      .workspace { display: block; }
-      #home-column { position: fixed; z-index: 1; top: 0; left: env(safe-area-inset-left); width: var(--room-w, 60vw); height: 100lvh; }
-      #home-column > :not(.scene, #arrange-bar, #outing-actions, #pose-review-banner, #visit-bar, #view-only-note) { display: none; }
-      #view-only-note { pointer-events: none; }
-      .scene { margin: 0; }
-      .scene canvas { border-radius: 0; }
-      /* Arrange and outing controls sit over the top of the room, which is always on screen. */
-      #arrange-bar, #outing-actions, #pose-review-banner, #visit-bar, #view-only-note { position: absolute; z-index: 2; top: 56px; left: 8px; right: 8px; margin: 0; padding: 6px 8px; font-size: 12px; }
-      #arrange-bar button, #outing-actions button { min-height: 32px; padding: 2px 8px; font-size: 12px; }
-      #outing-actions p { margin: 0; }
-      #antic-prompt { top: auto; bottom: 56px; }
-      #scene-shop, #scene-games, #scene-more { display: inline-flex; }
-      #task-column { margin-left: calc(var(--room-w, 60vw) + 8px); min-height: 100lvh; padding: 6px 4px 24px 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-      #task-column .card { margin: 0; padding: 6px; border-radius: 10px; }
-      #task-column button, #task-column select { min-height: 32px; font-size: 12px; }
-      #task-column input:not([type=checkbox]) { min-height: 32px; padding: 4px 8px; }  /* stays 16px so iOS does not zoom on focus */
-      #focus-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; border: 0; background: none; }
-      .focus-row { display: contents; }
-      #coins-side { display: block; align-self: center; font-size: 11px; padding: 1px 8px; }
-      #timer { font-size: 20px; letter-spacing: 0; text-align: center; }
-      #task-column #focus { min-height: 34px; height: 34px; font-size: 13px; padding: 0 6px; border-radius: 9px; }
-      .focus-on { display: none; }
-      #tasks h2, #activities h2 { font-size: 12px; } #task-count, #carried-count { font-size: 10px; }
-      #task-list, #carried-list { margin: 2px 0; }
-      .task { gap: 4px; padding: 0; min-height: 34px; } .task .title { font-size: 11px; line-height: 1.25; padding: 2px 0; }
-      #task-column .task .complete { width: 26px; height: 26px; min-height: 26px; }
-      .task .more, .task .reward { display: none; } .task .tag { font-size: 9px; padding: 0 4px; } .task .tag.age { font-weight: 700; }
-      #empty-tasks { font-size: 11px; margin: 2px 0; }
-      #task-form { flex-wrap: wrap; gap: 4px; } #task-title { flex-basis: 100%; } #task-coins { flex: 0 0 56px; } #add-task { flex: 1; }
-      #task-column #activity-row { flex-wrap: wrap; overflow: visible; gap: 4px; padding: 4px 0 0; } #activity-templates { display: contents; }
-      #task-column #activity-row .chip { flex: 1 1 100%; justify-content: space-between; min-height: 30px; height: auto; padding: 4px 8px; white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.15; border-radius: 10px; }
-      #activity-more { font-size: 11px; }
-      /* No task column in a play-only home: the room sits in the middle. */
-      body.play-only #home-column { left: calc(50% - var(--room-w, 60vw) / 2); height: 100dvh; }
-      body.play-only #task-column { margin-left: 0; min-height: 0; }
-    }
+    /* A touch device on its side (html.immersive, set by main.js and the script in the head, and live on rotation): the room fills the
+       screen and the page does not scroll. Focus, tasks, activities and More sit in a sheet over the room, opened from the hamburger;
+       the sheet is <main> itself (html.sheet-open), so every control keeps its node and handler. */
+    #sheet-open, #sheet-close, #focus-pill { display: none; }
+    html.immersive, html.immersive body { height: 100%; overflow: hidden; overscroll-behavior: none; padding: 0; background: #f6f0e5; }
+    html.immersive main { max-width: none; padding: 0; margin: 0; touch-action: manipulation; }
+    html.immersive header, html.immersive #task-column, html.immersive #more-panel, html.immersive #scene-tools { display: none; }
+    html.immersive .workspace { display: block; }
+    html.immersive .scene { position: fixed; z-index: 1; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; margin: 0; max-width: none; overflow: hidden; background: #f6f0e5; }
+    html.immersive .scene canvas { position: absolute; max-width: none; border-radius: 0; box-shadow: none; }
+    /* Only the room and its overlays stay in the column: the status line is a pill, arranging and outing controls sit over the room. */
+    html.immersive #home-column > :not(.scene, #message, #error, #recovery, #arrange-bar, #outing-actions, #pose-review-banner, #visit-bar, #view-only-note) { display: none; }
+    html.immersive #arrange-bar, html.immersive #outing-actions, html.immersive #pose-review-banner, html.immersive #visit-bar, html.immersive #view-only-note {
+      position: fixed; z-index: 3; top: 56px; left: calc(10px + env(safe-area-inset-left)); right: calc(64px + env(safe-area-inset-right)); margin: 0; padding: 6px 8px; font-size: 12px; }
+    html.immersive #view-only-note { pointer-events: none; }
+    html.immersive #arrange-bar button, html.immersive #outing-actions button { min-height: 40px; padding: 2px 10px; font-size: 12px; }
+    html.immersive #outing-actions p { margin: 0; }
+    html.immersive #sheet-open { display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
+      width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--frame); border: 1px solid var(--line); box-shadow: 0 3px 10px #3c303340; }
+    html.immersive #sheet-open svg, html.immersive #sheet-close svg { width: 22px; height: 22px; }
+    html.immersive #focus-pill { display: flex; align-items: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); height: 32px; padding: 0 12px; border-radius: 16px;
+      background: var(--frame); border: 1px solid var(--line); box-shadow: 0 2px 8px #3c303333; pointer-events: none; font: 700 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--navy); }
+    html.immersive #message { position: fixed; z-index: 4; left: calc(10px + env(safe-area-inset-left)); bottom: calc(30px + env(safe-area-inset-bottom)); max-width: min(70vw, 440px); margin: 0; padding: 4px 12px; border-radius: 14px;
+      background: var(--frame); border: 1px solid var(--line); box-shadow: 0 2px 8px #3c303333; font-size: 12px; color: var(--ink); opacity: 0; transition: opacity .25s; pointer-events: none; }
+    html.immersive #message.show { opacity: 1; } html.immersive #message:empty { display: none; }
+    html.immersive #error { position: fixed; z-index: 4; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(60vw, 480px); margin: 0; padding: 4px 12px; border-radius: 14px; background: var(--frame); border: 1px solid #a94036; font-size: 12px; }
+    html.immersive #recovery { position: fixed; z-index: 4; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); margin: 0; }
+    html.immersive #scene-actions { left: calc(10px + env(safe-area-inset-left)); bottom: calc(76px + env(safe-area-inset-bottom)); }
+    html.immersive body.play-only #scene-actions { left: auto; right: calc(10px + env(safe-area-inset-right)); bottom: calc(54px + env(safe-area-inset-bottom)); }
+    html.immersive #reset-view { right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); }
+    html.immersive #antic-prompt { top: auto; bottom: 56px; }
+    /* Shop: a drawer, as on a phone. */
+    html.immersive #shop-panel { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; left: auto; width: min(88vw, 380px); max-height: none; margin: 0; overflow-y: auto; overscroll-behavior: contain;
+      border-radius: 16px 0 0 16px; box-shadow: -10px 0 30px #3c303340; padding: calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 12px; }
+    html.immersive #shop-panel.open { animation: drawer-in .22s ease-out; }
+    html.immersive #shop-grid { grid-template-columns: 1fr; }
+    /* The sheet. */
+    html.immersive.sheet-open main { position: fixed; z-index: 15; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg);
+      padding: calc(60px + env(safe-area-inset-top)) max(calc(12px + env(safe-area-inset-right)), calc((100% - 640px) / 2)) calc(28px + env(safe-area-inset-bottom)) max(calc(12px + env(safe-area-inset-left)), calc((100% - 640px) / 2)); }
+    html.immersive.sheet-open .scene, html.immersive.sheet-open #home-column > *, html.immersive.sheet-open #sheet-open { display: none; }
+    html.immersive.sheet-open #sheet-close { display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 3; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
+      width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; box-shadow: 0 3px 10px #3c303340; }
+    html.immersive.sheet-open header { display: flex; flex-wrap: wrap; padding: 0; margin: 0 0 4px; gap: 8px 12px; }
+    html.immersive.sheet-open #task-column { display: block; }
+    html.immersive #menu-toggle { display: none; }
+    html.immersive .head-btn { width: auto; padding: 0 14px; font-size: 14px; }
+    html.immersive .head-btn .label, html.immersive #shop span.label, html.immersive #games-open span.label, html.immersive #arrange { display: inline-flex; }
+    html.immersive #room-view { display: flex; flex: 1 1 100%; order: 5; flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; gap: 2px; padding: 4px; margin: 0; border: 1px solid var(--soft); border-radius: 14px; background: var(--frame); }
+    html.immersive #room-view button { white-space: nowrap; height: 36px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; font-weight: 600; }
+    html.immersive #room-view button[aria-pressed="true"] { background: var(--navy); color: var(--frame); font-weight: 700; }
+    html.immersive #room-view .place-first { margin-left: 0; }
+    html.immersive #focus-card { margin-top: 0; }
+    html.immersive #activity-row { flex-wrap: wrap; overflow: visible; }
+    html.immersive #activity-templates .chip { flex: 1 1 calc(50% - 4px); justify-content: space-between; height: 44px; border-radius: 12px; font-size: 14px; background: var(--bg); }
+    html.immersive #activity-more-toggle { flex: 1 1 100%; justify-content: center; height: 36px; }
+    html.immersive.sheet-open #more-panel, html.immersive.sheet-open #more-panel[hidden] { display: block !important; position: static; z-index: auto; width: auto; max-height: none; margin: 14px 0 0; padding: 18px; border-radius: 16px; overflow: visible; box-shadow: none; animation: none; }
+    html.immersive #close-more { display: none; }
     @media (pointer: coarse) { button, select, input:not([type=range]) { min-height: 44px; } .task .more { width: 44px; } .task .complete { width: 44px; height: 44px; } input, select, textarea { font-size: 16px; } #activity-row .chip { min-height: 44px; } }
   </style>
 </head>
 <body>
+  <button id="sheet-open" aria-label="Menu" aria-expanded="false" aria-controls="app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <output id="focus-pill" aria-hidden="true" hidden>25:00</output>
   <main id="app">
+    <button id="sheet-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <header>
       <h1 id="home-title">Zucchini Home</h1>
       <nav id="room-view" aria-label="Places"></nav>
@@ -406,6 +425,7 @@
         <p id="keep-awake-note" class="muted" hidden></p></div>
       <button id="arrange-drawer">Arrange furniture</button>
       <button id="book-open">Treasure book</button>
+      <button id="lifts-open" hidden>Lift progress</button>
       <button id="more-games">Games</button>
       <div id="places-link"><a class="places-link" href="../places/?from=trial" target="_blank" rel="noopener">Places · arrange layouts <span aria-hidden="true">↗</span></a></div>
       <details id="save-details"><summary>Save &amp; restore · <span id="save-state" class="save-state">Loading…</span></summary>
@@ -430,7 +450,7 @@
           <div id="truecoach" hidden>
             <strong>TrueCoach</strong>
             <p id="truecoach-state" class="muted" role="status"></p>
-            <div class="save-controls"><button id="truecoach-connect" hidden>Connect</button><button id="truecoach-check" hidden>Check now</button><button id="truecoach-disconnect" hidden>Disconnect</button></div>
+            <div class="save-controls"><button id="truecoach-connect" hidden>Connect</button><button id="truecoach-check" hidden>Check now</button><button id="truecoach-disconnect" hidden>Disconnect</button><button id="truecoach-lifts" hidden>Lift progress</button></div>
           </div>
           <p id="sync-message" class="muted" role="status"></p>
           <p id="visit-state" class="muted" role="status"></p>
@@ -465,6 +485,14 @@
       <div id="book-grid"></div>
       <p id="book-detail" class="muted" role="status"></p>
     </aside>
+    <div id="lifts-backdrop" hidden></div>
+    <aside id="lifts-panel" role="dialog" aria-modal="true" aria-labelledby="lifts-heading" hidden>
+      <div class="panel-head"><h2 id="lifts-heading">Lift progress</h2><button id="close-lifts">Close</button></div>
+      <div id="lifts-controls"><div id="lifts-range" role="group" aria-label="Time range"><button id="lifts-range-1m" aria-pressed="false">1M</button><button id="lifts-range-3m" aria-pressed="false">3M</button><button id="lifts-range-6m" aria-pressed="false">6M</button><button id="lifts-range-1y" aria-pressed="false">1Y</button><button id="lifts-range-all" aria-pressed="false">All</button></div>
+      <div id="lifts-units" role="group" aria-label="Weight unit"><button id="lifts-unit-lb" aria-pressed="false">lb</button><button id="lifts-unit-kg" aria-pressed="false">kg</button></div></div>
+      <p id="lifts-status" class="muted" role="status"></p>
+      <div id="lifts-list"></div>
+    </aside>
     <div id="games-backdrop" hidden></div>
     <aside id="games-panel" role="dialog" aria-modal="true" aria-labelledby="games-heading" hidden>
       <div class="panel-head"><h2 id="games-heading">Games</h2><button id="close-games">Close</button></div>
@@ -485,7 +513,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"53aa9a6c386b","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/0403db3f771a/zucchini.mjs","generatedBase":"../pets/spice/assets/art-ea32249e6395/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-c59cf90991ff/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/53aa9a6c386b/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"d934fb9bb92a","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/0403db3f771a/zucchini.mjs","generatedBase":"../pets/spice/assets/art-ea32249e6395/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-c59cf90991ff/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/d934fb9bb92a/main.js"></script>
 </body>
 </html>
