@@ -170,6 +170,7 @@
     #sync-panel p { margin: 6px 0 0; } .sync-code { font-family: ui-monospace, Menlo, monospace; word-break: break-all; user-select: all; }
     #sync-code-input, #sync-name-input { min-height: 40px; padding: 0 10px; font: inherit; flex: 1 1 200px; }
     #sync-setup button { min-height: 40px; }
+    #truecoach { margin-top: 12px; } #truecoach button { min-height: 44px; }
     .save-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .credit { margin: 0; font-size: 11px; } .credit a { color: inherit; }
     #hud { margin-top: 12px; font-size: 11px; } #dev { padding: 12px; background: #f1e7d9; border-radius: 12px; } #dev small { display: block; }
@@ -426,6 +427,11 @@
             <div class="save-controls"><button id="sync-keep-mine">Keep this device's</button><button id="sync-keep-theirs">Use the other device's</button></div>
             <p class="muted">The copy you don't keep is replaced.</p>
           </div>
+          <div id="truecoach" hidden>
+            <strong>TrueCoach</strong>
+            <p id="truecoach-state" class="muted" role="status"></p>
+            <div class="save-controls"><button id="truecoach-connect" hidden>Connect</button><button id="truecoach-check" hidden>Check now</button><button id="truecoach-disconnect" hidden>Disconnect</button></div>
+          </div>
           <p id="sync-message" class="muted" role="status"></p>
           <p id="visit-state" class="muted" role="status"></p>
         </div>
@@ -479,7 +485,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"390d9973bfd0","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/fec3758c42f0/zucchini.mjs","generatedBase":"../pets/spice/assets/art-a7aa3b2a2762/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-eab4f19854a2/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/390d9973bfd0/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"1cbb1a75b6a6","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/fec3758c42f0/zucchini.mjs","generatedBase":"../pets/spice/assets/art-a7aa3b2a2762/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-eab4f19854a2/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/1cbb1a75b6a6/main.js"></script>
 </body>
 </html>
