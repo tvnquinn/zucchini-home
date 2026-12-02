@@ -71,12 +71,6 @@
     #error { color: #a94036; white-space: pre-wrap; } #error:empty { display: none; }
     #recovery { margin: 8px 0; }
     .visit-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--frame); font-size: 13px; }
-    /* Once the visited room shows, the visit is a small label at its top left and a Go home button at its top right. */
-    #home-column:has(>#scene:not([hidden])) { position: relative; }
-    #visit-bar:has(~#scene:not([hidden])) { position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: block; height: 0; margin: 0; padding: 0; border: 0; pointer-events: none; }
-    #visit-bar:has(~#scene:not([hidden])) > * { position: absolute; top: 0; }
-    #visit-bar:has(~#scene:not([hidden])) > span { left: 0; max-width: calc(100% - 96px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 3px 9px; border-radius: 11px; background: #fffaf3d9; font-size: 11px; line-height: 16px; }
-    #visit-bar:has(~#scene:not([hidden])) > button { right: 0; height: 28px; min-height: 28px; padding: 0 12px; border-radius: 14px; font-size: 12px; font-weight: 700; pointer-events: auto; }
     .pose-review-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; padding: 10px 12px; border: 1px solid #cfab64; border-radius: 12px; background: #fff1cf; font-size: 13px; }
 
     /* Cards and the focus panel. */
@@ -247,7 +241,6 @@
     @media (max-width: 999px) {
       main { max-width: 640px; }
       #scene-tools { display: flex; }
-      #visit-bar:has(~#scene:not([hidden])) > span { top: 44px; }  /* below the room picker */
       #shop span.label, #games-open span.label { display: none; }
       #shop-panel, #more-panel { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; left: auto; width: min(88vw, 380px); max-height: none; margin: 0; overflow-y: auto; overscroll-behavior: contain;
         border-radius: 16px 0 0 16px; box-shadow: -10px 0 30px #3c303340;
@@ -306,10 +299,6 @@
     html.immersive #arrange-bar, html.immersive #outing-actions, html.immersive #pose-review-banner, html.immersive #visit-bar, html.immersive #view-only-note {
       position: fixed; z-index: 3; top: 56px; left: calc(10px + env(safe-area-inset-left)); right: calc(64px + env(safe-area-inset-right)); margin: 0; padding: 6px 8px; font-size: 12px; }
     html.immersive #view-only-note { pointer-events: none; }
-    /* Sideways the visit lines up with the full-screen and menu buttons. */
-    html.immersive #visit-bar:has(~#scene:not([hidden])) { position: fixed; top: calc(18px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(118px + env(safe-area-inset-right)); }
-    html.immersive:has(#full-screen[hidden]) #visit-bar:has(~#scene:not([hidden])) { right: calc(64px + env(safe-area-inset-right)); }
-    html.immersive #visit-bar:has(~#scene:not([hidden])) > span { top: 3px; }
     html.immersive #arrange-bar button, html.immersive #outing-actions button { min-height: 40px; padding: 2px 10px; font-size: 12px; }
     html.immersive #outing-actions p { margin: 0; }
     html.immersive #sheet-open { display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
@@ -319,13 +308,14 @@
       width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--frame); border: 1px solid var(--line); box-shadow: 0 3px 10px #3c303340; }
     html.immersive #full-screen[hidden] { display: none; } #full-screen .shrink, #full-screen[aria-pressed="true"] .grow { display: none; } #full-screen[aria-pressed="true"] .shrink { display: inline; }
     html.immersive #sheet-open svg, html.immersive #sheet-close svg, html.immersive #full-screen svg { width: 22px; height: 22px; }
-    html.immersive #focus-pill { display: flex; align-items: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); height: 32px; padding: 0 12px; border-radius: 16px;
-      background: var(--frame); border: 1px solid var(--line); box-shadow: 0 2px 8px #3c303333; pointer-events: none; font: 700 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--navy); }
-    /* Start focus over the room; while focus runs the countdown pill takes its place (Cancel stays in the sheet). */
+    html.immersive #focus-pill { display: flex; align-items: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); height: 32px; margin: 0; padding: 0 12px; border-radius: 16px;
+      background: var(--frame); border: 1px solid var(--line); box-shadow: 0 2px 8px #3c303333; font: 700 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--navy); }
+    /* Start focus over the room (an open count-up session); while focus runs the pill takes its place and stops a count-up session. */
     html.immersive #room-focus { display: inline-flex; align-items: center; gap: 6px; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); height: 44px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 22px;
       background: var(--navy); color: #fff; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px #3c303340; }
     html.immersive #room-focus svg { width: 16px; height: 16px; } html.immersive #room-focus[hidden] { display: none; } html.immersive #room-focus:disabled { opacity: .55; }
     html.immersive.sheet-open #room-focus { display: none; }
+    html.immersive #focus-pill::after { content: ""; position: absolute; inset: -6px -4px; }  /* a 44px touch target around the 32px pill */
     html.immersive #message { position: fixed; z-index: 4; left: calc(10px + env(safe-area-inset-left)); bottom: calc(30px + env(safe-area-inset-bottom)); max-width: min(70vw, 440px); margin: 0; padding: 4px 12px; border-radius: 14px;
       background: var(--frame); border: 1px solid var(--line); box-shadow: 0 2px 8px #3c303333; font-size: 12px; color: var(--ink); opacity: 0; transition: opacity .25s; pointer-events: none; }
     html.immersive #message.show { opacity: 1; } html.immersive #message:empty { display: none; }
@@ -367,7 +357,7 @@
 <body>
   <button id="full-screen" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="grow" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <button id="sheet-open" aria-label="Menu" aria-expanded="false" aria-controls="app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <output id="focus-pill" aria-hidden="true" hidden>25:00</output>
+  <button id="focus-pill" type="button" aria-label="Stop focus" hidden>25:00</button>
   <button id="room-focus" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg><span id="room-focus-label">Start focus</span></button>
   <main id="app">
     <button id="sheet-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -382,7 +372,7 @@
     </header>
     <div class="workspace">
     <div id="home-column">
-    <div id="visit-bar" class="visit-bar" hidden><span id="visit-line" role="status"></span><button id="visit-back" hidden>Go home</button></div>
+    <div id="visit-bar" class="visit-bar" hidden><span id="visit-line" role="status"></span><button id="visit-back" hidden>Back home</button></div>
     <p id="view-only-note" class="pose-review-banner" hidden></p>
     <div id="pose-review-banner" class="pose-review-banner" hidden><span>Pose review · normal movement is paused.</span><button id="resume-play">Resume play</button></div>
     <div class="scene" id="scene">
@@ -548,7 +538,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"d7f868557033","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/c80601491fd7/zucchini.mjs","generatedBase":"pets/spice/assets/art-bb303af6a734/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-e3bed76c1900/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
-<script type="module" src="releases/d7f868557033/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"ab82e26feaa6","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/d6b0c1b2c93d/zucchini.mjs","generatedBase":"pets/spice/assets/art-583f96fa2aaa/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-32d8002e2b53/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
+<script type="module" src="releases/ab82e26feaa6/main.js"></script>
 </body>
 </html>
