@@ -71,6 +71,12 @@
     #error { color: #a94036; white-space: pre-wrap; } #error:empty { display: none; }
     #recovery { margin: 8px 0; }
     .visit-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--frame); font-size: 13px; }
+    /* Once the visited room shows, the visit is a small label at its top left and a Go home button at its top right. */
+    #home-column:has(>#scene:not([hidden])) { position: relative; }
+    #visit-bar:has(~#scene:not([hidden])) { position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: block; height: 0; margin: 0; padding: 0; border: 0; pointer-events: none; }
+    #visit-bar:has(~#scene:not([hidden])) > * { position: absolute; top: 0; }
+    #visit-bar:has(~#scene:not([hidden])) > span { left: 0; max-width: calc(100% - 96px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 3px 9px; border-radius: 11px; background: #fffaf3d9; font-size: 11px; line-height: 16px; }
+    #visit-bar:has(~#scene:not([hidden])) > button { right: 0; height: 28px; min-height: 28px; padding: 0 12px; border-radius: 14px; font-size: 12px; font-weight: 700; pointer-events: auto; }
     .pose-review-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; padding: 10px 12px; border: 1px solid #cfab64; border-radius: 12px; background: #fff1cf; font-size: 13px; }
 
     /* Cards and the focus panel. */
@@ -241,6 +247,7 @@
     @media (max-width: 999px) {
       main { max-width: 640px; }
       #scene-tools { display: flex; }
+      #visit-bar:has(~#scene:not([hidden])) > span { top: 44px; }  /* below the room picker */
       #shop span.label, #games-open span.label { display: none; }
       #shop-panel, #more-panel { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; left: auto; width: min(88vw, 380px); max-height: none; margin: 0; overflow-y: auto; overscroll-behavior: contain;
         border-radius: 16px 0 0 16px; box-shadow: -10px 0 30px #3c303340;
@@ -299,6 +306,10 @@
     html.immersive #arrange-bar, html.immersive #outing-actions, html.immersive #pose-review-banner, html.immersive #visit-bar, html.immersive #view-only-note {
       position: fixed; z-index: 3; top: 56px; left: calc(10px + env(safe-area-inset-left)); right: calc(64px + env(safe-area-inset-right)); margin: 0; padding: 6px 8px; font-size: 12px; }
     html.immersive #view-only-note { pointer-events: none; }
+    /* Sideways the visit lines up with the full-screen and menu buttons. */
+    html.immersive #visit-bar:has(~#scene:not([hidden])) { position: fixed; top: calc(18px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(118px + env(safe-area-inset-right)); }
+    html.immersive:has(#full-screen[hidden]) #visit-bar:has(~#scene:not([hidden])) { right: calc(64px + env(safe-area-inset-right)); }
+    html.immersive #visit-bar:has(~#scene:not([hidden])) > span { top: 3px; }
     html.immersive #arrange-bar button, html.immersive #outing-actions button { min-height: 40px; padding: 2px 10px; font-size: 12px; }
     html.immersive #outing-actions p { margin: 0; }
     html.immersive #sheet-open { display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
@@ -372,7 +383,7 @@
     </header>
     <div class="workspace">
     <div id="home-column">
-    <div id="visit-bar" class="visit-bar" hidden><span id="visit-line" role="status"></span><button id="visit-back" hidden>Back home</button></div>
+    <div id="visit-bar" class="visit-bar" hidden><span id="visit-line" role="status"></span><button id="visit-back" hidden>Go home</button></div>
     <p id="view-only-note" class="pose-review-banner" hidden></p>
     <div id="pose-review-banner" class="pose-review-banner" hidden><span>Pose review · normal movement is paused.</span><button id="resume-play">Resume play</button></div>
     <div class="scene" id="scene">
@@ -538,7 +549,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"c1d70875cf88","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/15f51332b0b0/zucchini.mjs","generatedBase":"../pets/spice/assets/art-583f96fa2aaa/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-32d8002e2b53/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/c1d70875cf88/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"06046338aa8d","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/15f51332b0b0/zucchini.mjs","generatedBase":"../pets/spice/assets/art-583f96fa2aaa/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-32d8002e2b53/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/06046338aa8d/main.js"></script>
 </body>
 </html>
