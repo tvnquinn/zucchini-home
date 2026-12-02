@@ -77,6 +77,16 @@
     .card { border: 1px solid var(--soft); border-radius: 16px; padding: 12px; margin-top: 10px; background: var(--frame); }
     .focus-row { display: flex; align-items: center; gap: 10px; }
     #timer { font-size: 30px; line-height: 1.1; letter-spacing: -.5px; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--navy); }
+    /* The focus length: a snapping wheel of minutes. The chosen tick is big, the rest fade toward the top and bottom edges; no script runs while it scrolls. */
+    #focus-pick { display: flex; align-items: center; gap: 8px; }
+    #focus-wheel { --row: 30px; box-sizing: content-box; width: 112px; height: calc(var(--row) * 3); overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; cursor: ns-resize; border-radius: 10px;
+      -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+    #focus-wheel::-webkit-scrollbar { display: none; }
+    #focus-wheel::before, #focus-wheel::after { content: ""; display: block; height: var(--row); }
+    #focus-wheel:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+    #focus-wheel .tick { height: var(--row); line-height: var(--row); text-align: center; scroll-snap-align: center; font: 600 14px/var(--row) ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--muted); user-select: none; -webkit-user-select: none; }
+    #focus-wheel .tick.on { font-size: 22px; font-weight: 700; color: var(--navy); }
+    #focus-coins { font-size: 12px; font-weight: 800; color: var(--coin); white-space: nowrap; }
     #focus { flex: 1; height: 48px; border-radius: 12px; font-size: 16px; }
     #coins-side { display: none; font-size: 13px; font-weight: 800; border: 1px solid #c7ab8a; border-radius: 18px; padding: 4px 10px; background: var(--frame); color: var(--coin); white-space: nowrap; }
     .focus-on { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }
@@ -264,7 +274,7 @@
       #message { font-size: 13px; margin-top: 10px; }
       .card { padding: 16px; border-radius: 18px; margin-top: 14px; }
       #focus-card { margin-top: 0; }
-      #timer { font-size: 40px; letter-spacing: -1px; } #focus { height: 52px; border-radius: 14px; font-size: 17px; }
+      #timer { font-size: 40px; letter-spacing: -1px; } #focus-wheel { --row: 36px; } #focus-wheel .tick { font-size: 15px; } #focus-wheel .tick.on { font-size: 26px; } #focus-coins { font-size: 13px; } #focus { height: 52px; border-radius: 14px; font-size: 17px; }
       #tasks, #activities { margin-top: 14px; } h2 { font-size: 16px; }
       #activity-row { flex-wrap: wrap; overflow: visible; } #activity-templates { display: contents; }
       #activity-templates .chip { flex: 1 1 calc(50% - 4px); justify-content: space-between; height: 44px; border-radius: 12px; font-size: 14px; background: var(--bg); }
@@ -275,7 +285,10 @@
        screen and the page does not scroll. Focus, tasks, activities and More sit in a sheet over the room, opened from the hamburger;
        the sheet is <main> itself (html.sheet-open), so every control keeps its node and handler. */
     #sheet-open, #sheet-close, #focus-pill, #room-focus, #full-screen { display: none; }
-    html.immersive, html.immersive body { height: 100%; overflow: hidden; overscroll-behavior: none; padding: 0; background: #f6f0e5; }
+    /* A slightly taller page under the fixed room: a swipe scrolls it and the browser tucks its bars away. */
+    html.immersive { overscroll-behavior: none; background: #f6f0e5; }
+    html.immersive body { min-height: calc(100lvh + 48px); padding: 0; background: #f6f0e5; overscroll-behavior: none; }
+    html.immersive #screen:not(.zoomed):not(.arranging):not(.playing) { touch-action: pan-y; }
     html.immersive main { max-width: none; padding: 0; margin: 0; touch-action: manipulation; }
     html.immersive header, html.immersive #task-column, html.immersive #more-panel, html.immersive #scene-tools { display: none; }
     html.immersive .workspace { display: block; }
@@ -390,7 +403,7 @@
     </div>
     <div id="task-column">
     <section id="focus-card" class="card" aria-label="Focus">
-      <div class="focus-row"><output id="timer" aria-label="Focus time remaining">25:00</output><button id="focus" disabled>Start focus</button></div>
+      <div class="focus-row"><output id="timer" aria-label="Focus time remaining" hidden>25:00</output><div id="focus-pick"><div id="focus-wheel" role="spinbutton" tabindex="0" aria-label="Focus length"></div><output id="focus-coins" aria-label="Coins this length earns">1 coin</output></div><button id="focus" disabled>Start focus</button></div>
       <output id="coins-side" aria-label="Coin balance">0 coins</output>
       <div class="focus-on"><label for="focus-task">Focus on</label><select id="focus-task"><option value="0">Just focus</option></select></div>
     </section>
@@ -524,7 +537,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"219f1a4a4597","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/0403db3f771a/zucchini.mjs","generatedBase":"../pets/spice/assets/art-ea32249e6395/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-c59cf90991ff/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/219f1a4a4597/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"0f1a0e310d6f","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/7b20101958b1/zucchini.mjs","generatedBase":"../pets/spice/assets/art-bb303af6a734/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-e3bed76c1900/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/0f1a0e310d6f/main.js"></script>
 </body>
 </html>
