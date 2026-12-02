@@ -274,7 +274,7 @@
     /* A touch device on its side (html.immersive, set by main.js and the script in the head, and live on rotation): the room fills the
        screen and the page does not scroll. Focus, tasks, activities and More sit in a sheet over the room, opened from the hamburger;
        the sheet is <main> itself (html.sheet-open), so every control keeps its node and handler. */
-    #sheet-open, #sheet-close, #focus-pill { display: none; }
+    #sheet-open, #sheet-close, #focus-pill, #room-focus, #full-screen { display: none; }
     html.immersive, html.immersive body { height: 100%; overflow: hidden; overscroll-behavior: none; padding: 0; background: #f6f0e5; }
     html.immersive main { max-width: none; padding: 0; margin: 0; touch-action: manipulation; }
     html.immersive header, html.immersive #task-column, html.immersive #more-panel, html.immersive #scene-tools { display: none; }
@@ -290,9 +290,18 @@
     html.immersive #outing-actions p { margin: 0; }
     html.immersive #sheet-open { display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
       width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--frame); border: 1px solid var(--line); box-shadow: 0 3px 10px #3c303340; }
-    html.immersive #sheet-open svg, html.immersive #sheet-close svg { width: 22px; height: 22px; }
+    /* Full screen hides the browser's address bar and tabs where the browser allows it (Android tablets; not iPhone Safari). */
+    html.immersive #full-screen { display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); right: calc(64px + env(safe-area-inset-right));
+      width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--frame); border: 1px solid var(--line); box-shadow: 0 3px 10px #3c303340; }
+    html.immersive #full-screen[hidden] { display: none; } #full-screen .shrink, #full-screen[aria-pressed="true"] .grow { display: none; } #full-screen[aria-pressed="true"] .shrink { display: inline; }
+    html.immersive #sheet-open svg, html.immersive #sheet-close svg, html.immersive #full-screen svg { width: 22px; height: 22px; }
     html.immersive #focus-pill { display: flex; align-items: center; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); height: 32px; padding: 0 12px; border-radius: 16px;
       background: var(--frame); border: 1px solid var(--line); box-shadow: 0 2px 8px #3c303333; pointer-events: none; font: 700 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--navy); }
+    /* Start focus over the room; while focus runs the countdown pill takes its place (Cancel stays in the sheet). */
+    html.immersive #room-focus { display: inline-flex; align-items: center; gap: 6px; position: fixed; z-index: 5; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); height: 44px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 22px;
+      background: var(--navy); color: #fff; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px #3c303340; }
+    html.immersive #room-focus svg { width: 16px; height: 16px; } html.immersive #room-focus[hidden] { display: none; } html.immersive #room-focus:disabled { opacity: .55; }
+    html.immersive.sheet-open #room-focus { display: none; }
     html.immersive #message { position: fixed; z-index: 4; left: calc(10px + env(safe-area-inset-left)); bottom: calc(30px + env(safe-area-inset-bottom)); max-width: min(70vw, 440px); margin: 0; padding: 4px 12px; border-radius: 14px;
       background: var(--frame); border: 1px solid var(--line); box-shadow: 0 2px 8px #3c303333; font-size: 12px; color: var(--ink); opacity: 0; transition: opacity .25s; pointer-events: none; }
     html.immersive #message.show { opacity: 1; } html.immersive #message:empty { display: none; }
@@ -310,7 +319,7 @@
     /* The sheet. */
     html.immersive.sheet-open main { position: fixed; z-index: 15; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg);
       padding: calc(60px + env(safe-area-inset-top)) max(calc(12px + env(safe-area-inset-right)), calc((100% - 640px) / 2)) calc(28px + env(safe-area-inset-bottom)) max(calc(12px + env(safe-area-inset-left)), calc((100% - 640px) / 2)); }
-    html.immersive.sheet-open .scene, html.immersive.sheet-open #home-column > *, html.immersive.sheet-open #sheet-open { display: none; }
+    html.immersive.sheet-open .scene, html.immersive.sheet-open #home-column > *, html.immersive.sheet-open #sheet-open, html.immersive.sheet-open #full-screen { display: none; }
     html.immersive.sheet-open #sheet-close { display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 3; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
       width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; box-shadow: 0 3px 10px #3c303340; }
     html.immersive.sheet-open header { display: flex; flex-wrap: wrap; padding: 0; margin: 0 0 4px; gap: 8px 12px; }
@@ -332,8 +341,10 @@
   </style>
 </head>
 <body>
+  <button id="full-screen" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="grow" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <button id="sheet-open" aria-label="Menu" aria-expanded="false" aria-controls="app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <output id="focus-pill" aria-hidden="true" hidden>25:00</output>
+  <button id="room-focus" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg><span id="room-focus-label">Start focus</span></button>
   <main id="app">
     <button id="sheet-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <header>
@@ -513,7 +524,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"efa286dcaef6","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/940776c102d1/zucchini.mjs","generatedBase":"pets/spice/assets/art-ea32249e6395/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-c59cf90991ff/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
-<script type="module" src="releases/efa286dcaef6/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"907053f33894","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/940776c102d1/zucchini.mjs","generatedBase":"pets/spice/assets/art-ea32249e6395/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-c59cf90991ff/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
+<script type="module" src="releases/907053f33894/main.js"></script>
 </body>
 </html>
