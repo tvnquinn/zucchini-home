@@ -401,6 +401,7 @@
       <button id="reset-view" hidden>Reset view</button>
     </div>
     <div id="message" role="status" aria-live="polite">Settling in…</div>
+    <button id="goals-strip" hidden></button>
     <div id="error" role="alert"></div>
     <button id="recovery" hidden>Retry save</button>
     <section id="outing-panel" hidden aria-label="Earned outings"><h2>Ready to visit</h2><div id="outing-list"></div></section>
@@ -462,6 +463,7 @@
       <button id="arrange-drawer">Arrange furniture</button>
       <button id="book-open">Treasure book</button>
       <button id="lifts-open" hidden>Lift progress</button>
+      <button id="goals-open" hidden>Goals</button>
       <button id="more-games">Games</button>
       <div id="places-link"><a class="places-link" href="places/" target="_blank" rel="noopener">Places · arrange layouts <span aria-hidden="true">↗</span></a></div>
       <details id="save-details"><summary>Save &amp; restore · <span id="save-state" class="save-state">Loading…</span></summary>
@@ -529,6 +531,12 @@
       <p id="lifts-status" class="muted" role="status"></p>
       <div id="lifts-list"></div>
     </aside>
+    <div id="goals-backdrop" hidden></div>
+    <aside id="goals-panel" role="dialog" aria-modal="true" aria-labelledby="goals-heading" hidden>
+      <div class="panel-head"><h2 id="goals-heading">Goals</h2><button id="close-goals">Close</button></div>
+      <p id="goals-status" class="muted" role="status"></p>
+      <div id="goals-list"></div>
+    </aside>
     <div id="games-backdrop" hidden></div>
     <aside id="games-panel" role="dialog" aria-modal="true" aria-labelledby="games-heading" hidden>
       <div class="panel-head"><h2 id="games-heading">Games</h2><button id="close-games">Close</button></div>
@@ -549,7 +557,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"33bfad6af6e6","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/d6b0c1b2c93d/zucchini.mjs","generatedBase":"pets/spice/assets/art-583f96fa2aaa/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-32d8002e2b53/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
-<script type="module" src="releases/33bfad6af6e6/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"053b54c020fa","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/d6b0c1b2c93d/zucchini.mjs","generatedBase":"pets/spice/assets/art-583f96fa2aaa/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-32d8002e2b53/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
+<script type="module" src="releases/053b54c020fa/main.js"></script>
 </body>
 </html>
