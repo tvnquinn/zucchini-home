@@ -478,6 +478,7 @@
           <div id="sync-active" hidden>
             <div class="save-controls"><button id="sync-copy">Copy link for another device</button><button id="sync-show">Show code</button><button id="sync-use-name">Use a name instead</button><button id="sync-off">Turn off sync on this device</button></div>
             <p id="sync-display-row" hidden><label><input type="checkbox" id="sync-display"> Display only: show the home here and never save from this device (for a TV)</label></p>
+            <p id="goals-every-row" hidden><label>Show goals on this display every <select id="goals-every"><option value="0">Off</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label></p>
             <p id="sync-code-text" class="muted sync-code" hidden></p>
           </div>
           <div id="sync-conflict" hidden role="alert">
@@ -532,12 +533,7 @@
       <p id="lifts-status" class="muted" role="status"></p>
       <div id="lifts-list"></div>
     </aside>
-    <div id="goals-backdrop" hidden></div>
-    <aside id="goals-panel" role="dialog" aria-modal="true" aria-labelledby="goals-heading" hidden>
-      <div class="panel-head"><h2 id="goals-heading">Goals</h2><button id="close-goals">Close</button></div>
-      <p id="goals-status" class="muted" role="status"></p>
-      <div id="goals-list"></div>
-    </aside>
+    <div id="goals-board" role="dialog" aria-modal="true" aria-labelledby="goals-heading" hidden></div>
     <div id="games-backdrop" hidden></div>
     <aside id="games-panel" role="dialog" aria-modal="true" aria-labelledby="games-heading" hidden>
       <div class="panel-head"><h2 id="games-heading">Games</h2><button id="close-games">Close</button></div>
@@ -558,7 +554,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"72141cf22a27","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/d6b0c1b2c93d/zucchini.mjs","generatedBase":"pets/spice/assets/art-583f96fa2aaa/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-32d8002e2b53/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
-<script type="module" src="releases/72141cf22a27/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"5a41ebced409","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/d6b0c1b2c93d/zucchini.mjs","generatedBase":"pets/spice/assets/art-583f96fa2aaa/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-32d8002e2b53/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
+<script type="module" src="releases/5a41ebced409/main.js"></script>
 </body>
 </html>
