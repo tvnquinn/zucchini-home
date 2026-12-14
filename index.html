@@ -35,7 +35,9 @@
 
     /* Header: title, room tabs (desktop), coins, then icon buttons. */
     header { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 0 0 4px; }
-    #coins { margin-left: auto; font-size: 14px; font-weight: 800; border: 1px solid #c7ab8a; border-radius: 20px; padding: 5px 12px; background: var(--frame); color: var(--coin); white-space: nowrap; }
+    #coins { margin-left: auto; font-size: 14px; font-weight: 800; border: 1px solid #c7ab8a; border-radius: 20px; padding: 5px 12px; background: var(--frame); color: var(--coin); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    /* The balance is a number beside a pixel coin, so the header has room for Goals. */
+    #coins::before { content: ""; width: 16px; height: 16px; flex-shrink: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%239a6a1c' d='M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z'/%3E%3Cpath fill='%23f2c14e' d='M2 1h4v1h1v4H6v1H2V6H1V2h1z'/%3E%3Cpath fill='%23fff3c4' d='M2 2h1v2H2z'/%3E%3Cpath fill='%23c98f22' d='M4 2h1v4H4z'/%3E%3C/svg%3E") center / contain no-repeat; }
     .head-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 12px; font-weight: 700; flex-shrink: 0; }
     .head-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
     #arrange, .head-btn .label { display: none; }
@@ -248,7 +250,7 @@
       main { max-width: 640px; }
       #scene-tools { display: flex; }
       #visit-bar:has(~#scene:not([hidden])) > span { top: 44px; }  /* below the room picker */
-      #shop span.label, #games-open span.label { display: none; }
+      #shop span.label, #games-open span.label, #goals-top span.label { display: none; }
       #shop-panel, #more-panel { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; left: auto; width: min(88vw, 380px); max-height: none; margin: 0; overflow-y: auto; overscroll-behavior: contain;
         border-radius: 16px 0 0 16px; box-shadow: -10px 0 30px #3c303340;
         padding: calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 12px; }
@@ -258,7 +260,7 @@
       #activities h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       #activity-row { padding: 0 0 6px; }
     }
-    @media (max-width: 520px) { h1 { font-size: 17px; white-space: nowrap; } header { gap: 6px; } header .head-btn { width: 40px; }  #coins { font-size: 13px; padding: 5px 10px; } .scene canvas { border-radius: 14px; } }
+    @media (max-width: 520px) { h1 { font-size: 16px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; } header { gap: 4px; } header .head-btn { width: 36px; }  #coins { font-size: 13px; padding: 5px 8px; gap: 4px; } #coins::before { width: 14px; height: 14px; } .scene canvas { border-radius: 14px; } }
 
     /* Desktop: room tabs in the header, the room beside a column of cards. */
     @media (min-width: 1000px) {
@@ -351,7 +353,7 @@
     html.immersive.sheet-open #task-column { display: block; }
     html.immersive #menu-toggle { display: none; }
     html.immersive .head-btn { width: auto; padding: 0 14px; font-size: 14px; }
-    html.immersive .head-btn .label, html.immersive #shop span.label, html.immersive #games-open span.label, html.immersive #arrange { display: inline-flex; }
+    html.immersive .head-btn .label, html.immersive #shop span.label, html.immersive #games-open span.label, html.immersive #goals-top span.label, html.immersive #arrange { display: inline-flex; }
     html.immersive #room-view { display: flex; flex: 1 1 100%; order: 5; flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; gap: 2px; padding: 4px; margin: 0; border: 1px solid var(--soft); border-radius: 14px; background: var(--frame); }
     html.immersive #room-view button { white-space: nowrap; height: 36px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; font-weight: 600; }
     html.immersive #room-view button[aria-pressed="true"] { background: var(--navy); color: var(--frame); font-weight: 700; }
@@ -375,10 +377,11 @@
     <header>
       <h1 id="home-title">Zucchini Home</h1>
       <nav id="room-view" aria-label="Places"></nav>
-      <output id="coins" aria-label="Coin balance">0 coins</output>
+      <output id="coins" aria-label="0 coins" title="0 coins">0</output>
       <button id="arrange" class="head-btn" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span id="arrange-label" class="label">Arrange</span></button>
       <button id="shop" class="head-btn" aria-label="Open shop" aria-expanded="false" aria-controls="shop-panel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="shop-label" class="label">Shop</span></button>
       <button id="games-open" class="head-btn" aria-label="Open games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/></svg><span class="label">Games</span></button>
+      <button id="goals-top" class="head-btn" aria-label="Open goals" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg><span class="label">Goals</span></button>
       <button id="menu-toggle" class="head-btn" aria-label="More" aria-expanded="false" aria-controls="more-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </header>
     <div class="workspace">
@@ -554,7 +557,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"6e4aa7b0f3e5","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/13b41cf9938f/zucchini.mjs","generatedBase":"pets/spice/assets/art-93bc6d443740/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-12fae1f37e82/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
-<script type="module" src="releases/6e4aa7b0f3e5/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"fc9ffa35c07d","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/13b41cf9938f/zucchini.mjs","generatedBase":"pets/spice/assets/art-93bc6d443740/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-12fae1f37e82/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
+<script type="module" src="releases/fc9ffa35c07d/main.js"></script>
 </body>
 </html>
