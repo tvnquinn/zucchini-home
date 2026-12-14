@@ -1,6 +1,6 @@
 // The Goals board (docs/GOALS.md): a full-screen pixel-art view of the goals document, readable from across a room and editable on a phone.
 // Pure functions (pace, streak, snapshots, changes, the pet's mood, edits, the TV schedule) plus a renderer. The DOM is passed in so tests can use a double.
-import { normalizeGoals, habitWeek, targetProgress, weekStart, goalDay, goalsSummary, monthTitle, goalAmount, GOAL_MONTHS } from "./goals.js";
+import { normalizeGoals, habitWeek, targetProgress, weekStart, goalDay, goalsSummary, monthTitle, goalAmount, GOAL_MONTHS, WEIGH_IN_HABIT } from "./goals.js";
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
@@ -134,6 +134,8 @@ const BOARD_CSS = `#goals-board { --gb-warn: #c2471a; --gb-ok: #47774c; --gb-gol
 .gb-boxes { display: flex; flex-wrap: wrap; gap: .5vmin; } .gb-box { display: grid; place-items: center; width: 1.9em; height: 1.9em; border: 3px solid currentColor; } .gb-box.on { background: var(--gb-gold); border-color: var(--ink); color: var(--ink); }
 .gb-pace { font-size: .85em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; } .gb-at-risk .gb-pace, .gb-behind .gb-pace { color: var(--gb-warn); }
 .gb-log { align-self: flex-start; min-height: 44px; padding: 0 2vmin; cursor: pointer; background: var(--frame); border: 3px solid var(--ink); } .gb-log[aria-pressed="true"] { background: var(--gb-gold); }
+.gb-weigh { display: flex; align-items: center; gap: 1vmin; } .gb-weigh-in { width: 6em; min-height: 44px; padding: 0 1vmin; background: var(--frame); border: 3px solid var(--ink); }
+.gb-kg { font-weight: 700; font-variant-numeric: tabular-nums; } .gb-last { margin: .4vmin 0 0; font-size: .85em; } .gb-measure { margin-top: .6vmin; }
 .gb-goal-title { margin: 1vmin 0 .4vmin; font-size: .9em; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; } .gb-goal-title:first-of-type { margin-top: 0; }
 .gb-ms { list-style: none; margin: 0; padding: 0; display: grid; gap: .6vmin; }
 .gb-ms li, .gb-ms button { display: flex; align-items: center; gap: 1.4vmin; width: 100%; min-height: 44px; padding: .4vmin 0; text-align: left; background: transparent; border: 0; }
@@ -231,7 +233,7 @@ export function stopBoard(root) {
 }
 
 // Draws the board into root and returns the snapshot it showed. editable adds the controls (actions below); display (a TV) hides Close.
-// actions: { habit(id), milestone(goalId, month, index), target(goalId, targetId, { current, target }), addMilestone(goalId, month, text), close() }
+// actions: { measure(goalId, targetId, value) (a dated reading on a measured target such as the waist), habit(id), weigh(id, kg|null) (the weigh-in habit: log a reading, or null to remove it), milestone(goalId, month, index), target(goalId, targetId, { current, target }), addMilestone(goalId, month, text), close() }
 export function renderBoard(doc, root, { raw, entries = [], today, editable = false, display = false, busy = false, status = "", actions = {}, prevSnapshot = null, reducedMotion = false, petName = "", pet = null, fps = 8, now = Date.now() } = {}) {
   addBoardStyles(doc);
   const g = normalizeGoals(raw), day = goalDay(today), month = day.slice(0, 7);
@@ -283,7 +285,26 @@ export function renderBoard(doc, root, { raw, entries = [], today, editable = fa
     const boxes = make("div", "gb-boxes");
     for (let i = 0; i < h.per_week; i++) { const on = i < count, box = make("span", `gb-box${on ? " on" : ""}`); if (on) box.append(sprite(doc, PAW, { X: "currentColor" }, 0.2)); boxes.append(box); }
     tile.append(top, boxes, make("span", "gb-pace", { met: "Done for the week", "on-track": "On track", behind: "Behind", "at-risk": "At risk" }[pace]));
-    if (editable && actions.habit) {
+    const kgToday = h.id === WEIGH_IN_HABIT ? h.values[day] : undefined, kgUnit = h.unit || "kg";
+    if (h.id === WEIGH_IN_HABIT && editable && actions.weigh) {
+      const logged = h.log.includes(day), row = make("form", "gb-weigh");
+      if (logged) {
+        const b = make("button", "gb-log", "Undo");
+        b.setAttribute("type", "button"); b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", `Remove ${h.label} today`);
+        b.addEventListener("click", () => actions.weigh(h.id, null));
+        row.append(make("span", "gb-kg", kgToday === undefined ? "Logged today" : `${kgToday} ${kgUnit} today`), lock(b));
+      } else {
+        const input = make("input", "gb-weigh-in"), b = make("button", "gb-log", "Save");
+        for (const [k, v] of [["type", "number"], ["inputmode", "decimal"], ["step", "0.1"], ["min", "20"], ["max", "300"], ["placeholder", kgUnit], ["aria-label", `${h.label} today (${kgUnit})`]]) input.setAttribute(k, v);
+        b.setAttribute("type", "submit"); b.setAttribute("aria-label", `Log ${h.label} today`);
+        const submit = () => { const n = Number(input.value); if (input.value !== "" && Number.isFinite(n) && n >= 20 && n <= 300) actions.weigh(h.id, n); else input.focus?.(); };
+        row.addEventListener("submit", (ev) => { ev?.preventDefault?.(); submit(); }); b.addEventListener("click", (ev) => { ev?.preventDefault?.(); submit(); });
+        row.append(lock(input), lock(b));
+      }
+      tile.append(row);
+    } else if (kgToday !== undefined && !editable) {
+      tile.append(make("span", "gb-kg", `${kgToday} ${kgUnit} today`));
+    } else if (editable && actions.habit) {
       const logged = h.log.includes(day), b = make("button", "gb-log", logged ? "Logged today" : "+ Today");
       b.setAttribute("type", "button"); b.setAttribute("aria-pressed", String(logged)); b.setAttribute("aria-label", `${logged ? "Remove" : "Log"} ${h.label} today`);
       b.addEventListener("click", () => actions.habit(h.id)); tile.append(lock(b));
@@ -366,6 +387,16 @@ export function renderBoard(doc, root, { raw, entries = [], today, editable = fa
       }
       tcard.append(headEl, seg, make("p", "gb-muted", `${t.start === null ? "" : `${goalAmount(t.start, t.unit)} → `}${goalAmount(t.target, t.unit)}${pct === null ? "" : ` · ${pct}%`}${t.note ? ` · ${t.note}` : ""}`));
       tcard.children[2].style.margin = "0";
+      const measured = t.kind !== "lift" && (Array.isArray(t.log) || t.id === "waist"), lastM = measured ? t.log?.at(-1) : null;
+      if (lastM) tcard.append(make("p", "gb-muted gb-last", `Last: ${goalAmount(lastM.value, t.unit)}, ${GOAL_MONTHS[Number(lastM.day.slice(5, 7)) - 1].slice(0, 3)} ${Number(lastM.day.slice(8))}`));
+      if (measured && editable && actions.measure) {
+        const mf = make("form", "gb-weigh gb-measure"), mIn = make("input", "gb-weigh-in"), mSave = make("button", "gb-log", "Save");
+        for (const [k, v] of [["type", "number"], ["inputmode", "decimal"], ["step", "0.1"], ["min", "0"], ["placeholder", t.unit || "value"], ["aria-label", `Log ${t.label} (${t.unit || "value"})`]]) mIn.setAttribute(k, v);
+        mSave.setAttribute("type", "submit"); mSave.setAttribute("aria-label", `Save ${t.label}`);
+        const go = () => { const n = Number(mIn.value); if (String(mIn.value ?? "").trim() !== "" && Number.isFinite(n) && n > 0) actions.measure(goal.id, t.id || t.label, n); else mIn.focus?.(); };
+        mf.addEventListener("submit", (ev) => { ev?.preventDefault?.(); go(); }); mSave.addEventListener("click", (ev) => { ev?.preventDefault?.(); go(); });
+        mf.append(lock(mIn), lock(mSave)); tcard.append(mf);
+      }
       if (editable && actions.target) {
         headEl.setAttribute("type", "button"); headEl.setAttribute("aria-expanded", "false"); headEl.setAttribute("aria-label", `Edit ${t.label}`);
         const form = make("div", "gb-form"), cIn = make("input"), tIn = make("input"), save = make("button", "gb-save", "Save"), cancel = make("button", "", "Cancel"), buttons = make("div", "gb-buttons");

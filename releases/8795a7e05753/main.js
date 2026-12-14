@@ -9,7 +9,7 @@ import { setAnticEnv, eligibleAntics, anticPrompt, anticChoose, anticState, star
 import { createGames } from "./games.js";
 import { recorder, diff, replay } from "./paint.js";
 import { groupLifts, renderLifts, addStyles, demoEntries, RANGES } from "./lifts.js";
-import { renderGoalStrip, demoGoals, toggleMilestone, logHabit, goalDay } from "./goals.js";
+import { renderGoalStrip, demoGoals, toggleMilestone, logHabit, logWeight, logMeasurement, WEIGH_IN_HABIT, goalDay } from "./goals.js";
 import { renderBoard, stopBoard, addBoardStyles, goalsSnapshot, goalsChanges, setTargetValues, addMilestone, boardSchedule } from "./goals_board.js";
 import { OUTINGS, validVisitProgress, visitReady, spendVisit, packVisitBackup, unpackVisitBackup, createOuting, outingControl, outingTap, stepOuting, outingStatus, drawOuting } from "./outings.js";
 
@@ -1435,7 +1435,6 @@ async function main() {
     if (!goalsDisplay() || !goalsIdle()) return;
     if (boardSchedule(now, goalsShownAt, { everyMs: goalsEveryMinutes() * 60000, forMs: goalsForMs() }).start) showGoalsOnDisplay();
   }
-  const WEIGH_IN_HABIT = "weigh-in";  // the habit id that earns the daily coin
   function payWeighIn(day) {
     const p = zoneParts(Date.now());
     return run(K.habit, 0, `${WEIGH_IN_HABIT}-${day}`, "Weigh-in logged: +1 coin.", localDate().days * 1440 + p.hour * 60 + p.minute, true);  // a repeat the same day answers Duplicate, quietly
@@ -1445,6 +1444,11 @@ async function main() {
       const day = goalDay(goalsToday()), logged = () => goalsData?.goals?.habits?.find((h) => h?.id === id)?.log?.includes(day) === true, had = logged();
       if (await editGoals((raw) => logHabit(raw, id, day)) && id === WEIGH_IN_HABIT && !PLAY_ONLY && !had && logged()) await payWeighIn(day);
     },
+    weigh: async (id, kg) => {
+      const day = goalDay(goalsToday()), logged = () => goalsData?.goals?.habits?.find((h) => h?.id === id)?.log?.includes(day) === true, had = logged();
+      if (await editGoals((raw) => logWeight(raw, id, day, kg, goalsToday())) && id === WEIGH_IN_HABIT && !PLAY_ONLY && !had && logged()) await payWeighIn(day);
+    },
+    measure: (goalId, targetId, value) => void editGoals((raw) => logMeasurement(raw, goalId, targetId, goalDay(goalsToday()), value)),
     milestone: (id, month, i) => void editGoals((raw) => toggleMilestone(raw, id, month, i)),
     target: (goalId, targetId, values) => void editGoals((raw) => setTargetValues(raw, goalId, targetId, values)),
     addMilestone: (goalId, month, text) => void editGoals((raw) => addMilestone(raw, goalId, month, text)),

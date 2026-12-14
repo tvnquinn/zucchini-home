@@ -7,6 +7,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/, MONTH = /^\d{4}-\d{2}$/;
 export const GOAL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+export const WEIGH_IN_HABIT = "weigh-in";  // the habit id that earns the daily coin and takes a kg entry
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 
 // Pacific day numbers (days since 1970-01-01) and their YYYY-MM-DD text.
@@ -14,6 +15,12 @@ export const goalDay = (days) => new Date(days * 86400000).toISOString().slice(0
 export const goalDays = (day) => Math.round(Date.parse(day + "T00:00:00Z") / 86400000);
 // Weeks start on Monday. Day 0 was a Thursday.
 export const weekStart = (days) => days - ((days + 3) % 7);
+
+// Per-day readings (a weigh-in's kg): DAY keys with a sane positive number, at most 400.
+const dayValues = (v) => Object.fromEntries(Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {}).filter(([d, n]) => DAY.test(d) && num(n) !== null && n > 0 && n < 500).slice(0, 400));
+
+// A target's dated measurements (a waist): valid day and finite number, one per day (the last wins), sorted, newest 120.
+const measurements = (v) => [...new Map(v.filter((e) => e && DAY.test(e.day) && num(e.value) !== null).map((e) => [e.day, { day: e.day, value: e.value }])).values()].sort((a, b) => (a.day < b.day ? -1 : 1)).slice(-120);
 
 // Whatever the server holds (written by the app or by an MCP server) becomes a safe, bounded shape. Unknown fields are kept on save, not shown.
 export function normalizeGoals(raw) {
@@ -23,6 +30,7 @@ export function normalizeGoals(raw) {
     const out = { id: text(t?.id, 40), label: text(t?.label, 60), kind, start: num(t?.start), target: num(t?.target), unit: text(t?.unit, 12), lower: t?.lower === true, note: text(t?.note, 140) };
     if (kind === "lift") out.match = list(t?.match, 8).map((m) => text(m, 60).toLowerCase()).filter(Boolean);
     else out.current = num(t?.current);
+    if (kind === "number" && Array.isArray(t?.log)) out.log = measurements(t.log);
     return out;
   };
   const goals = list(src.goals, 12).filter((g) => g && typeof g === "object").map((g, i) => ({
@@ -33,6 +41,7 @@ export function normalizeGoals(raw) {
   const habits = list(src.habits, 8).filter((h) => h && text(h.label, 40)).map((h, i) => ({
     id: text(h.id, 40) || `habit-${i + 1}`, label: text(h.label, 40), per_week: Math.max(1, Math.min(14, Math.round(num(h.per_week) ?? 1))),
     source: h.source === "truecoach" ? "truecoach" : "log", log: [...new Set(list(h.log, 400).filter((d) => DAY.test(d)))].sort(),
+    unit: text(h.unit, 8) || null, values: dayValues(h.values),
   }));
   const checkins = list(src.checkins, 60).filter((c) => c && DAY.test(c.day) && text(c.note, 600)).map((c) => ({ day: c.day, note: text(c.note, 600) })).sort((a, b) => (a.day < b.day ? -1 : 1));
   return { year: Number.isInteger(src.year) ? src.year : null, title: text(src.title, 60), goals, habits, checkins };
@@ -73,7 +82,36 @@ export function toggleMilestone(raw, goalId, month, index) {
 }
 export function logHabit(raw, habitId, day) {
   const doc = structuredClone(raw), habit = doc.habits?.find((h) => (h?.id ?? "") === habitId);
-  if (habit) { const log = Array.isArray(habit.log) ? habit.log : []; habit.log = log.includes(day) ? log.filter((d) => d !== day) : [...log, day].sort(); }
+  if (habit) {
+    const log = Array.isArray(habit.log) ? habit.log : [], off = log.includes(day);
+    habit.log = off ? log.filter((d) => d !== day) : [...log, day].sort();
+    if (off && habit.values && typeof habit.values === "object") delete habit.values[day];
+  }
+  return doc;
+}
+// Upserts one dated measurement on a number target and sets its current to the latest entry's value.
+export function logMeasurement(raw, goalId, targetId, day, value) {
+  const doc = structuredClone(raw), goal = doc.goals?.find((x) => (x?.id ?? "") === goalId), t = goal?.targets?.find((x) => (x?.id ?? "") === targetId);
+  if (!t || typeof value !== "number" || !Number.isFinite(value)) return doc;
+  const log = measurements([...(Array.isArray(t.log) ? t.log : []).filter((e) => e?.day !== day), { day, value }]);
+  t.log = log; t.current = log.at(-1).value;
+  return doc;
+}
+// The mean of the readings from the 7 days ending today, to 0.1, or null when there are none.
+export function weightAverage(values, today) {
+  const v = Object.entries(values && typeof values === "object" ? values : {}).filter(([d, n]) => DAY.test(d) && num(n) !== null && goalDays(d) >= today - 6 && goalDays(d) <= today).map(([, n]) => n);
+  return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null;
+}
+// Sets (kg a number) or clears (kg null) one day's reading and its log entry, then moves the Body weight target (id "weight") to the 7-day average.
+export function logWeight(raw, habitId, day, kg, today) {
+  const doc = structuredClone(raw), habit = doc.habits?.find((h) => (h?.id ?? "") === habitId);
+  if (!habit) return doc;
+  const log = Array.isArray(habit.log) ? habit.log.filter((d) => d !== day) : [];
+  const values = habit.values && typeof habit.values === "object" && !Array.isArray(habit.values) ? habit.values : {};
+  if (typeof kg === "number" && Number.isFinite(kg)) { values[day] = Math.round(kg * 10) / 10; log.push(day); } else delete values[day];
+  habit.log = [...new Set(log)].sort(); habit.values = values;
+  const avg = weightAverage(values, today);
+  if (avg !== null) for (const goal of doc.goals ?? []) for (const t of goal?.targets ?? []) if (t?.id === "weight" && (t.kind === undefined || t.kind === "number")) t.current = avg;
   return doc;
 }
 
@@ -124,12 +162,13 @@ export function demoGoals(today) {
     goals: [
       { id: "strong", title: "Get strong", why: "Sample goal with lift targets read from TrueCoach.",
         targets: [{ id: "squat", label: "Squat", kind: "lift", match: ["squat", "squats"], start: 40, target: 80, unit: "kg" },
-          { id: "pullups", label: "Strict pull-ups", kind: "number", start: 0, current: 1, target: 5, unit: "reps" }],
+          { id: "pullups", label: "Strict pull-ups", kind: "number", start: 0, current: 1, target: 5, unit: "reps" },
+          { id: "waist", label: "Waist", kind: "number", start: 32, current: 31.5, target: 30, unit: "in", lower: true, log: [{ day: goalDay(today - 9), value: 31.5 }] }],
         milestones: [{ month: at(0), text: "Train three times every week", done: true }, { month: at(0), text: "Check targets with the coach", done: false }, { month: at(1), text: "Add a fourth session" }] },
       { id: "build", title: "Build something", why: "Sample goal with monthly milestones.", targets: [],
         milestones: [{ month: at(-1), text: "Pick the project", done: true }, { month: at(0), text: "Ship a first version", done: false }, { month: at(2), text: "Show it to someone" }] },
     ],
-    habits: [{ id: "gym", label: "Gym", per_week: 3, source: "truecoach" }, { id: "walk", label: "Long walk", per_week: 1, source: "log", log: [] }],
+    habits: [{ id: "gym", label: "Gym", per_week: 3, source: "truecoach" }, { id: "walk", label: "Long walk", per_week: 1, source: "log", log: [] }, { id: "weigh-in", label: "Weigh in", per_week: 7, source: "log", unit: "kg", log: [goalDay(today - 1)], values: { [goalDay(today - 1)]: 70.4 } }],
     checkins: [{ day: goalDay(today - 1), note: "Sample check-in note." }],
   };
 }
