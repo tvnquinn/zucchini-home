@@ -404,7 +404,7 @@
       <button id="reset-view" hidden>Reset view</button>
     </div>
     <div id="message" role="status" aria-live="polite">Settling in…</div>
-    <button id="goals-strip" hidden></button>
+    <section id="goals-strip" hidden aria-label="Goals"><button id="goals-open-strip" type="button" class="gs-open"></button><div id="goals-inputs" class="gs-inputs" hidden></div></section>
     <div id="error" role="alert"></div>
     <button id="recovery" hidden>Retry save</button>
     <section id="outing-panel" hidden aria-label="Earned outings"><h2>Ready to visit</h2><div id="outing-list"></div></section>
@@ -418,7 +418,7 @@
     </div>
     </div>
     <div id="task-column">
-    <section id="focus-card" class="card" aria-label="Focus">
+    <section id="focus-card" class="card" aria-label="Focus" hidden>
       <div class="focus-row"><output id="timer" aria-label="Focus time remaining" hidden>25:00</output><div id="focus-pick"><div id="focus-wheel" role="spinbutton" tabindex="0" aria-label="Focus length"></div><output id="focus-coins" aria-label="Coins this length earns">1 coin</output></div><button id="focus" disabled>Start focus</button></div>
       <output id="coins-side" aria-label="Coin balance">0 coins</output>
       <div class="focus-on"><label for="focus-task">Focus on</label><select id="focus-task"><option value="0">Just focus</option></select></div>
@@ -470,7 +470,7 @@
       <button id="more-games">Games</button>
       <div id="places-link"><a class="places-link" href="../places/?from=trial" target="_blank" rel="noopener">Places · arrange layouts <span aria-hidden="true">↗</span></a></div>
       <details id="save-details"><summary>Save &amp; restore · <span id="save-state" class="save-state">Loading…</span></summary>
-        <p id="save-help" class="muted">Saved on this browser. Export a copy to keep or move your progress. Reloading resumes your focus; importing a backup interrupts an unfinished focus without coins.</p>
+        <p id="save-help" class="muted">Saved on this browser. Export a copy to keep or move your progress. Reloading resumes a running focus session; importing a backup interrupts it without coins.</p>
         <p class="muted">On a phone, add this app to your Home Screen and use Export to keep a backup.</p>
         <div id="sync-panel">
           <strong>Sync between devices</strong> <span id="sync-state" class="save-state" role="status"></span>
@@ -557,7 +557,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"99e8a925d0c6","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/5c4eaf42f97e/zucchini.mjs","generatedBase":"../pets/spice/assets/art-93bc6d443740/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-12fae1f37e82/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
-<script type="module" src="../releases/99e8a925d0c6/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"86b51fd4cb41","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../trial/pets/spice/releases/5c4eaf42f97e/zucchini.mjs","generatedBase":"../pets/spice/assets/art-93bc6d443740/","audioBase":"../assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"../assets/art-12fae1f37e82/","audioBase":"../assets/audio-e65c82bd7384/","destinationsBase":"../assets/destinations-79edfabf376e/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":""};</script>
+<script type="module" src="../releases/86b51fd4cb41/main.js"></script>
 </body>
 </html>
