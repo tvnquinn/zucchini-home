@@ -50,7 +50,6 @@
     /* The scene: the canvas with pills laid over it. */
     .scene { position: relative; max-width: 100%; margin: 0 auto; }
     .scene canvas { border-radius: 16px; box-shadow: 0 0 0 1px #d5bba970, 0 14px 36px #80543a12; }
-    /* The scene canvas is drawn nearest-neighbour at 2.5x; the browser smooths only the final downscale. */
     canvas { display: block; max-width: 100%; height: auto; background: #f6f0e5; }
     /* A finger on the scene scrolls the page until the view is zoomed in; then it pans the scene. */
     #screen { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -465,7 +464,8 @@
         <p id="keep-awake-note" class="muted" hidden></p></div>
       <button id="arrange-drawer">Arrange furniture</button>
       <button id="book-open">Treasure book</button>
-<button id="lifts-open" hidden>Lift progress</button>
+      <button id="solo-open" hidden>Log workout</button>
+      <button id="lifts-open" hidden>Lift progress</button>
       <button id="goals-open" hidden>Goals</button>
       <button id="more-games">Games</button>
       <div id="places-link"><a class="places-link" href="places/" target="_blank" rel="noopener">Places · arrange layouts <span aria-hidden="true">↗</span></a></div>
@@ -557,7 +557,7 @@
     </div>
     <div id="hud" hidden></div>
   </main>
-  <script>globalThis.zucchiniRelease={"version":"4713301fb6c1","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/13b41cf9938f/zucchini.mjs","generatedBase":"pets/spice/assets/art-93bc6d443740/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-12fae1f37e82/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","goalsBase":"assets/goals-eeba2ebec683/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
-<script type="module" src="releases/4713301fb6c1/main.js"></script>
+  <script>globalThis.zucchiniRelease={"version":"6f4125d18894","updateURL":"release.json","module":"./zucchini.mjs","pets":{"spice":{"module":"../../pets/spice/releases/13b41cf9938f/zucchini.mjs","generatedBase":"pets/spice/assets/art-93bc6d443740/","audioBase":"assets/audio-6d983779b36c/","atlasParts":7,"atlasLength":6209536,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2}}},"generatedBase":"assets/art-12fae1f37e82/","audioBase":"assets/audio-e65c82bd7384/","destinationsBase":"assets/destinations-79edfabf376e/","goalsBase":"assets/goals-eeba2ebec683/","atlasParts":7,"atlasLength":5679104,"audioChunks":{"music/room_lofi_01.mp3":14,"sfx/rain_window_loop.mp3":2},"syncURL":"https://zucchini-sync.zucchini-sync.workers.dev","worker":"sw.js"};</script>
+<script type="module" src="releases/6f4125d18894/main.js"></script>
 </body>
 </html>
