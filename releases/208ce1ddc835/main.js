@@ -895,8 +895,8 @@ function drawLaser(app, x, y, now) {
   ctx.fillStyle = "#ffd9d2"; ctx.fillRect(x - 0.5, cy - 0.5, 1, 1);
 }
 
-// The pets-together scripts, in the core's PairKind order (core/include/zucchini/zucchini.h). `lead` is the pet doing the first half of the act. "play" and "ball" are the dogs' ones.
-const PAIR_KINDS = ["boop", "window", "meal", "tree", "chase", "groom", "nap", "tail", "fight", "box", "play", "ball"];
+// The pets-together scripts, in the core's PairKind order (core/include/zucchini/zucchini.h). `lead` is the pet doing the first half of the act. "play", "ball" and "doze" are the dogs' ones.
+const PAIR_KINDS = ["boop", "window", "meal", "tree", "chase", "groom", "nap", "tail", "fight", "box", "play", "ball", "doze"];
 // The ball game by act, in the order of the core's script. The lead changes each time the ball is taken.
 const BALL_LINES = [
   (L) => `${L} is picking up the ball`, (L) => `${L} has the ball`, (L, F) => `${L} is putting the ball down for ${F}`, (L, F) => `${L} is daring ${F} to grab the ball`,
@@ -919,6 +919,7 @@ function pairStatus({ kind, lead, act }, names) {
     case "box": return `${F} is reaching into the box while ${L} peeks out`;
     case "play": return act === 0 ? `${L} wants to play with ${F}` : act === 1 ? `${L} and ${F} are play bowing` : act < 5 ? `${F} is chasing ${L}` : `${L} and ${F} are catching their breath`;
     case "ball": return BALL_LINES[act]?.(L, F) ?? null;
+    case "doze": return `${names.join(" and ")} are ${act === 0 ? "settling down" : act === 1 ? "napping side by side" : "waking up"}`;
     default: return null;
   }
 }
@@ -943,7 +944,7 @@ function statusOf(app, snap) {
   const her = petId === "zucchini" && !shown, my = her ? "her" : "the";  // only Zucchini is "her"; a second pet has their name
   const { name, sequence: seqIndex, step: seqStep } = state(shown);
   let activity = { idle:"settling in", idle_back:"watching the room", walk:"exploring", run:"having a little zoom",
-    sleep:"sleeping", couch_enter:"hopping up", couch_exit:"hopping down", couch_nap:`napping on ${my} couch`,
+    sleep:"sleeping", nap_lean:"sleeping", couch_enter:"hopping up", couch_exit:"hopping down", couch_nap:`napping on ${my} couch`,
     sit:"sitting quietly", sniff:"sniffing around", wake:"stretching", drink:"drinking water", eat:"eating",
     happy:"feeling happy", fetch:`playing with ${my} ball`, sniff_plant:`sniffing ${my} plant`, watch_tv:"watching TV",
     pick_toy:"choosing a toy", deluxe_sleep:`enjoying ${my} cozy bed`, bath_time:"having a bath", window_watch:"watching outside",
@@ -955,6 +956,7 @@ function statusOf(app, snap) {
     meow:"meowing", pounce:"pouncing", bat:"batting at a toy", peek:"peeking out", litter:"digging in the litter" }[name] || "resting";
   const sequence = app.tables.sequences[seqIndex]?.id, covers = sequence === "under_covers" && !(species === "dog" && shown);  // the covers picture holds only Zucchini
   if (sequence === "treat_jar" && (name === "eat" || name === "treat_reaction")) activity = "getting treats";
+  if (name === "sniff" && !app.laser && app.mod._zz_info(15)) activity = "picking up the ball";  // fetch
   const chasing = app.laser && ["fetch", "run", "pounce"].includes(name);
   if (chasing) activity = "chasing the laser dot";
   const coversActivity = covers ? { 1: her ? "tucking herself in" : "getting under the covers", 2: "sleeping under the covers", 3: "peeking out from the covers" }[seqStep] : null;
@@ -967,10 +969,11 @@ function statusOf(app, snap) {
   const pairLine = many && !reviewName && snap.pair?.kind && snap.pair.phase === 2 ? pairStatus(snap.pair, names) : null;  // two pets playing their halves of a script
   app.statusLine = reviewName ? `Pose review · ${reviewName}` : pairLine ?? togetherLine ?? (title ? `${who} · ${title}` : `${who} is ${coversActivity ?? activity}`);
   if (app.poseReview) return null;
-  const heard = coversActivity ? (seqStep === 3 ? "wake" : "sleep") : name;
+  const voice = (clip) => clip === "nap_lean" ? "sleep" : clip;  // the nap side by side sounds like any sleep
+  const heard = coversActivity ? (seqStep === 3 ? "wake" : "sleep") : voice(name);
   // One clip sound at a time: the shown dog's, else another dog's.
   if (here && species === "dog" && !hasClipSound(heard))
-    for (let i = 0; i < names.length; i++) if (i !== shown && hasClipSound(state(i).name)) return state(i).name;
+    for (let i = 0; i < names.length; i++) if (i !== shown && hasClipSound(voice(state(i).name))) return voice(state(i).name);
   return heard;
 }
 
@@ -3273,7 +3276,7 @@ async function main() {
   };
   sendClock(lastFrame);
   if (development && params.has("furnished") && !blocked && !viewOnly) await furnish();
-  // Dev only: ?pair=<script>[-<variant>] starts a pets-together script (cats: boop, window, meal, tree, chase, groom, nap, tail, fight, box, with nap variants couch, bed, sun; dogs: play, ball).
+  // Dev only: ?pair=<script>[-<variant>] starts a pets-together script (cats: boop, window, meal, tree, chase, groom, nap, tail, fight, box, with nap variants couch, bed, sun; dogs: play, ball, doze).
   const startPair = (spec) => {
     const [name, variant] = String(spec).split("-"), kind = PAIR_KINDS.indexOf(name);
     if (!development || kind < 0 || !mod._zz_pair) return false;
